@@ -67,7 +67,8 @@ class DeleteAccount
             $accountsServiceClient->deleteAccount($request); // No response returned on success.
             print "Delete successful.\n";
         } catch (ApiException $e) {
-            print $e->getMessage();
+            print $e->getMessage() . PHP_EOL;
+            throw $e;
         }
     }
 
@@ -78,6 +79,8 @@ class DeleteAccount
     }
 }
 
-$sample = new DeleteAccount();
-$sample->callSample();
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    $sample = new DeleteAccount();
+    $sample->callSample();
+}
 // [END merchantapi_delete_account]

@@ -46,9 +46,10 @@ class ListAccountIssues
      *
      * @param array $config
      *      The configuration data used for authentication and getting the acccount ID.
-     * @return void
+     * @return array The list of account issues.
+     * @throws ApiException
      */
-    public static function listAccountIssuesSample($config): void
+    public static function listAccountIssuesSample(array $config): array
     {
         // Gets the OAuth credentials.
         $credentials = Authentication::useServiceAccountOrTokenFile();
@@ -71,16 +72,20 @@ class ListAccountIssues
             $response = $accountIssueServiceClient->listAccountIssues($request);
 
             $count = 0;
+            $issues = [];
             // Iterates over all elements and prints the issue in each row.
             foreach ($response->iterateAllElements() as $accountIssue) {
                 print_r($accountIssue);
+                $issues[] = $accountIssue;
                 $count++;
             }
             print "The following count of account issues were returned: ";
             print $count . "\n";
+            return $issues;
         } catch (ApiException $e) {
             print "An error has occured: \n";
             print $e->getMessage() . "\n";
+            throw $e;
         }
     }
 
@@ -99,7 +104,9 @@ class ListAccountIssues
 }
 
 // Run the script
-$sample = new ListAccountIssues();
-$sample->callSample();
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    $sample = new ListAccountIssues();
+    $sample->callSample();
+}
 // [END merchantapi_list_account_issues]
 

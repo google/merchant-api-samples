@@ -38,7 +38,7 @@ class CreateSubAccount
     }
 
 
-    public static function createSubAccount(array $config): void
+    public static function createSubAccount(array $config): Account
     {
         // Gets the OAuth credentials to make the request.
         $credentials = Authentication::useServiceAccountOrTokenFile();
@@ -74,8 +74,10 @@ class CreateSubAccount
             print "Inserted Account Name below\n";
             // Format: `accounts/{account}
             print $response->getName() . PHP_EOL;
+            return $response;
         } catch (ApiException $e) {
-            print $e->getMessage();
+            print $e->getMessage() . PHP_EOL;
+            throw $e;
         }
     }
     public function callSample(): void
@@ -85,6 +87,8 @@ class CreateSubAccount
     }
 }
 
-$sample = new CreateSubAccount();
-$sample->callSample();
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    $sample = new CreateSubAccount();
+    $sample->callSample();
+}
 // [END merchantapi_create_sub_account]

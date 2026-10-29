@@ -32,31 +32,26 @@ use Google\Shopping\Merchant\Products\V1\ProductInputName;
 
 class DeleteProductInput
 {
-
-    // ENSURE you fill in the product and datasource ID for the sample to work.
-    // An ID assigned to a product by Google:
-    // In the format `contentLanguage~feedLabel~offerId`
-    private const PRODUCT = 'INSERT_PRODUCT_ID_HERE';
-    private const DATASOURCE = 'INSERT_DATASOURCE_ID_HERE';
-
     /**
-     * Deletes a product input to your Merchant Center account.
+     * Deletes a product input from your Merchant Center account.
      *
      * @param array  $config
      *      The configuration data used for authentication and getting the
      *      acccount ID.
-     * @param string $product
-     *      The product ID to delete.
-     *      Format: `accounts/{account}/products/{productId}`.
-     * @param string $dataSource
-     *      The primary or supplemental product data source name that owns the
-     *      product.
-     *      Format: `accounts/{account}/dataSources/{datasource}`.
+     * @param string $productId
+     *      The product input ID to delete, in the format
+     *      `contentLanguage~feedLabel~offerId`.
+     * @param string $dataSourceId
+     *      The ID of the primary or supplemental product data source that owns
+     *      the product.
      *
      * @return void
+     * @throws ApiException
      */
     public static function deleteProductInputSample(
-        $config, $product, $dataSource
+        array $config,
+        string $productId,
+        string $dataSourceId
     ): void {
         // Obtains OAuth token based on the user's configuration.
         $credentials = Authentication::useServiceAccountOrTokenFile();
@@ -66,12 +61,26 @@ class DeleteProductInput
 
         $productInputsServiceClient = new ProductInputsServiceClient($options);
 
+        // Builds the productInput resource name.
+        // Format: accounts/{account}/productInputs/{productInput}
+        $name = ProductInputsServiceClient::productInputName(
+            $config['accountId'],
+            $productId
+        );
+
+        // Builds the dataSource resource name.
+        // Format: accounts/{account}/dataSources/{datasource}
+        $dataSource = sprintf(
+            'accounts/%s/dataSources/%s',
+            $config['accountId'],
+            $dataSourceId
+        );
+
         // Calls the API and catches and prints any network failures/errors.
         try {
-
             $request = new DeleteProductInputRequest(
                 [
-                    'name' => $product,
+                    'name' => $name,
                     'data_source' => $dataSource
                 ]
             );
@@ -85,6 +94,7 @@ class DeleteProductInput
         } catch (ApiException $e) {
             echo "An error has occurred: \n";
             echo $e->getMessage() . "\n";
+            throw $e;
         }
     }
 
@@ -97,24 +107,19 @@ class DeleteProductInput
     {
         $config = Config::generateConfig();
 
-        // The productID variable is defined at the top of the file.
-        $product = ProductInputsServiceClient::productInputName(
-            $config['accountId'],
-            self::PRODUCT
-        );
+        // ENSURE you fill in the product and datasource ID for the sample to work.
+        // An ID assigned to a product by Google:
+        // In the format `contentLanguage~feedLabel~offerId`
+        $productId = 'INSERT_PRODUCT_ID_HERE';
+        $dataSourceId = 'INSERT_DATASOURCE_ID_HERE';
 
-        // The name of the dataSource from which to delete the product.
-        $dataSource = sprintf(
-            'accounts/%s/dataSources/%s',
-            $config['accountId'],
-            self::DATASOURCE
-        );
-        self::deleteProductInputSample($config, $product, $dataSource);
+        self::deleteProductInputSample($config, $productId, $dataSourceId);
     }
 }
 
-
 // Run the script.
-$sample = new DeleteProductInput();
-$sample->callSample();
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    $sample = new DeleteProductInput();
+    $sample->callSample();
+}
 // [END merchantapi_delete_product_input]

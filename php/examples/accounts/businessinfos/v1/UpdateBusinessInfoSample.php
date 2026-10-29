@@ -37,9 +37,10 @@ class UpdateBusinessInfoSample
      * @param array $config
      *      The configuration data used for authentication and getting the account ID.
      *
-     * @return void
+     * @return BusinessInfo The updated BusinessInfo.
+     * @throws ApiException
      */
-    public static function updateBusinessInfoSample(array $config): void
+    public static function updateBusinessInfoSample(array $config): BusinessInfo
     {
         // Gets the OAuth credentials to make the request.
         $credentials = Authentication::useServiceAccountOrTokenFile();
@@ -80,8 +81,10 @@ class UpdateBusinessInfoSample
             $response = $businessInfoServiceClient->updateBusinessInfo($request);
             print "Updated BusinessInfo Name below\n";
             print $response->getName() . "\n";
+            return $response;
         } catch (ApiException $e) {
-            print $e->getMessage();
+            print $e->getMessage() . "\n";
+            throw $e;
         }
     }
 
@@ -98,6 +101,8 @@ class UpdateBusinessInfoSample
 }
 
 // Run the script
-$sample = new UpdateBusinessInfoSample();
-$sample->callSample();
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    $sample = new UpdateBusinessInfoSample();
+    $sample->callSample();
+}
 // [END merchantapi_update_businessinfo]

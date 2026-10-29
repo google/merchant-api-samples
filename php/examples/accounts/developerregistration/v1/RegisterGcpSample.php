@@ -21,6 +21,7 @@ require_once __DIR__ . '/../../../Authentication/Config.php';
 
 use Google\ApiCore\ApiException;
 use Google\Shopping\Merchant\Accounts\V1\Client\DeveloperRegistrationServiceClient;
+use Google\Shopping\Merchant\Accounts\V1\DeveloperRegistration;
 use Google\Shopping\Merchant\Accounts\V1\RegisterGcpRequest;
 
 /**
@@ -47,9 +48,13 @@ class RegisterGcpSample
      *
      * @param array $config The configuration data for authentication and account ID.
      * @param string $developerEmail The email of the developer to register.
+     * @return DeveloperRegistration The developer registration resource.
+     * @throws ApiException
      */
-    public static function registerGcpSample(array $config, string $developerEmail): void
-    {
+    public static function registerGcpSample(
+        array $config,
+        string $developerEmail
+    ): DeveloperRegistration {
         // Obtains OAuth credentials from the configuration file.
         $credentials = Authentication::useServiceAccountOrTokenFile();
 
@@ -76,8 +81,10 @@ class RegisterGcpSample
             $response = $developerRegistrationServiceClient->registerGcp($request);
             print "Successfully registered developer email '$developerEmail' for account {$config['accountId']}.\n";
             print_r($response);
+            return $response;
         } catch (ApiException $e) {
             printf("An error occurred: %s%s", $e->getMessage(), PHP_EOL);
+            throw $e;
         }
     }
 
@@ -94,6 +101,8 @@ class RegisterGcpSample
 }
 
 // Executes the sample.
-$sample = new RegisterGcpSample();
-$sample->callSample();
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    $sample = new RegisterGcpSample();
+    $sample->callSample();
+}
 // [END merchantapi_register_gcp]

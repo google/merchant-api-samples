@@ -28,16 +28,14 @@ use Google\Shopping\Merchant\DataSources\V1\DeleteDataSourceRequest;
  */
 class DeleteDataSourceSample
 {
-    // ENSURE you fill in the datasource ID for the sample to work.
-    private const DATASOURCE_ID = 'INSERT_DATASOURCE_ID';
-
     /**
      * Deletes a DataSource.
      *
-     * @param int $merchantId The Merchant Center Account ID.
+     * @param int|string $merchantId The Merchant Center Account ID.
      * @param string $dataSourceId The data source ID.
+     * @throws ApiException
      */
-    public function deleteDataSource(int $merchantId, string $dataSourceId): void
+    public static function deleteDataSource(int|string $merchantId, string $dataSourceId): void
     {
         // Gets the OAuth credentials to make the request.
         $credentials = Authentication::useServiceAccountOrTokenFile();
@@ -63,6 +61,7 @@ class DeleteDataSourceSample
             print('Delete successful, note that it may take a few minutes for the delete to update in the system.' . PHP_EOL);
         } catch (ApiException $ex) {
             print('Call failed with message: ' . $ex->getMessage() . PHP_EOL);
+            throw $ex;
         }
     }
 
@@ -72,11 +71,15 @@ class DeleteDataSourceSample
         $config = Config::generateConfig();
         // The Merchant Center Account ID.
         $merchantId = $config['accountId'];
+        // ENSURE you fill in the datasource ID for the sample to work.
+        $dataSourceId = 'INSERT_DATASOURCE_ID';
 
-        self::deleteDataSource($merchantId, self::DATASOURCE_ID);
+        self::deleteDataSource($merchantId, $dataSourceId);
     }
 }
 
-$sample = new DeleteDataSourceSample();
-$sample->callSample();
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    $sample = new DeleteDataSourceSample();
+    $sample->callSample();
+}
 // [END merchantapi_delete_data_source]

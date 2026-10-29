@@ -33,7 +33,7 @@ class ListSubAccounts
     }
 
 
-    public static function listSubAccounts(array $config): void
+    public static function listSubAccounts(array $config): array
     {
         // Gets the OAuth credentials to make the request.
         $credentials = Authentication::useServiceAccountOrTokenFile();
@@ -58,18 +58,22 @@ class ListSubAccounts
             $response = $accountsServiceClient->listSubAccounts($request);
 
             $count = 0;
+            $subAccounts = [];
 
             // Iterates over all rows in all pages and prints the datasource in each row.
             // Automatically uses the `nextPageToken` if returned to fetch all pages of data.
             foreach ($response->iterateAllElements() as $account) {
                 print_r($account);
+                $subAccounts[] = $account;
                 $count++;
             }
             print "The following count of accounts were returned: ";
             print $count . PHP_EOL;
+            return $subAccounts;
         } catch (ApiException $e) {
             print "An error has occured: \n";
-            print $e->getMessage();
+            print $e->getMessage() . PHP_EOL;
+            throw $e;
         }
     }
 
@@ -80,6 +84,8 @@ class ListSubAccounts
     }
 }
 
-$sample = new ListSubAccounts();
-$sample->callSample();
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    $sample = new ListSubAccounts();
+    $sample->callSample();
+}
 // [END merchantapi_list_subaccounts]

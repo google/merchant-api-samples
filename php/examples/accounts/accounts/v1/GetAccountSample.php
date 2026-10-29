@@ -19,6 +19,7 @@ require_once __DIR__ . '/../../../Authentication/Authentication.php';
 require_once __DIR__ . '/../../../Authentication/Config.php';
 // [START merchantapi_get_account]
 use Google\ApiCore\ApiException;
+use Google\Shopping\Merchant\Accounts\V1\Account;
 use Google\Shopping\Merchant\Accounts\V1\Client\AccountsServiceClient;
 use Google\Shopping\Merchant\Accounts\V1\GetAccountRequest;
 
@@ -32,7 +33,7 @@ class GetAccount
     {
         return sprintf("accounts/%s", $accountId);
     }
-    public static function getAccount(array $config): void
+    public static function getAccount(array $config): Account
     {
         // Gets the OAuth credentials to make the request.
         $credentials = Authentication::useServiceAccountOrTokenFile();
@@ -60,8 +61,10 @@ class GetAccount
 
             print "Retrieved Account below\n";
             print_r($response);
+            return $response;
         } catch (ApiException $e) {
-            print $e->getMessage();
+            print $e->getMessage() . PHP_EOL;
+            throw $e;
         }
     }
 
@@ -72,6 +75,8 @@ class GetAccount
     }
 }
 
-$sample = new GetAccount();
-$sample->callSample();
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    $sample = new GetAccount();
+    $sample->callSample();
+}
 // [END merchantapi_get_account]

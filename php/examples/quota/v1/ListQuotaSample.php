@@ -48,9 +48,10 @@ class ListQuotaSample
      *
      * @param string $accountId
      *      The Merchant Center account ID.
+     * @return array The list of quota groups.
      * @throws ApiException
      */
-    public static function listQuotas(string $accountId): void
+    public static function listQuotas(string $accountId): array
     {
         // Gets the OAuth credentials to make the request.
         $credentials = Authentication::useServiceAccountOrTokenFile();
@@ -74,17 +75,21 @@ class ListQuotaSample
             $response = $quotaServiceClient->listQuotaGroups($request);
 
             $count = 0;
+            $quotas = [];
 
             // Iterates over all rows in all pages and prints the quota group in each row.
             foreach ($response->iterateAllElements() as $quota) {
                 print_r($quota);
+                $quotas[] = $quota;
                 $count++;
             }
             print "The following count of quota were returned: ";
             print $count . "\n";
+            return $quotas;
         } catch (ApiException $e) {
             print "Failed to list quota.\n";
             print $e->getMessage() . "\n";
+            throw $e;
         }
     }
 
@@ -95,12 +100,14 @@ class ListQuotaSample
     public function callSample(): void
     {
         $config = Config::generateConfig();
-        self::listQuotas($config['accountId']);
+        self::listQuotas((string) $config['accountId']);
     }
 }
 
 // Run the script
-$sample = new ListQuotaSample();
-$sample->callSample();
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    $sample = new ListQuotaSample();
+    $sample->callSample();
+}
 // [END merchantapi_list_quota]
 

@@ -23,6 +23,7 @@ require_once __DIR__ . '/../../Authentication/Config.php';
 use Google\ApiCore\ApiException;
 use Google\Shopping\Merchant\Products\V1\Client\ProductsServiceClient;
 use Google\Shopping\Merchant\Products\V1\GetProductRequest;
+use Google\Shopping\Merchant\Products\V1\Product;
 
 /**
  * This class demonstrates how to get a single product for a given Merchant
@@ -70,9 +71,10 @@ class GetProductSample
      *      The ID of the product, in the form of
      *      `contentLanguage~feedLabel~offerId`.
      *
-     * @return void
+     * @return Product The retrieved product.
+     * @throws ApiException
      */
-    public static function getProduct(array $config, string $productId): void
+    public static function getProduct(array $config, string $productId): Product
     {
         // Gets the OAuth credentials to make the request.
         $credentials = Authentication::useServiceAccountOrTokenFile();
@@ -98,8 +100,10 @@ class GetProductSample
             print "Retrieved Product below\n";
             // Pretty-prints the JSON representation of the response.
             print $response->serializeToJsonString(true) . "\n";
+            return $response;
         } catch (ApiException $e) {
             printf("Call failed with message: %s\n", $e->getMessage());
+            throw $e;
         }
     }
 
@@ -126,6 +130,8 @@ class GetProductSample
 }
 
 // Runs the sample.
-$sample = new GetProductSample();
-$sample->callSample();
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    $sample = new GetProductSample();
+    $sample->callSample();
+}
 // [END merchantapi_get_product]

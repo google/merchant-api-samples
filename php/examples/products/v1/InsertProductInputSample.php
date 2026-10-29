@@ -34,14 +34,10 @@ use Google\Shopping\Type\Price;
  */
 class InsertProductInput
 {
-
-    // ENSURE you fill in the datasource ID for the sample to work.
-    private const DATASOURCE = 'INSERT_DATASOURCE_ID';
-
     /**
      * A helper function to create the parent string.
      *
-     * @param array $accountId
+     * @param array|string $accountId
      *      The account that owns the product.
      *
      * @return string The parent has the format: `accounts/{account_id}`
@@ -68,11 +64,13 @@ class InsertProductInput
      *      product will be moved to a new data source.
      *      Format: `accounts/{account}/dataSources/{datasource}`.
      *
-     * @return void
+     * @return ProductInput The inserted product input.
+     * @throws ApiException
      */
-    public static function insertProductInputSample($config, $dataSource): void
-    {
-
+    public static function insertProductInputSample(
+        array $config,
+        string $dataSource
+    ): ProductInput {
         // Gets the OAuth credentials to make the request.
         $credentials = Authentication::useServiceAccountOrTokenFile();
 
@@ -82,13 +80,11 @@ class InsertProductInput
         // Creates a client.
         $productInputsServiceClient = new ProductInputsServiceClient($options);
 
-
         // Creates parent to identify where to insert the product.
         $parent = self::getParent($config['accountId']);
 
         // Calls the API and catches and prints any network failures/errors.
         try {
-
             // Price to be used for shipping ($33.45).
             $price = new Price(
                 [
@@ -133,8 +129,8 @@ class InsertProductInput
             $productInput = new ProductInput(
                 [
                     'content_language' => 'en',
-                    'feed_label' => 'label',
-                    'offer_id' => 'sku123ABCD',
+                    'feed_label' => 'GB',
+                    'offer_id' => 'sku123',
                     'product_attributes' => $attributes
                 ]
             );
@@ -154,8 +150,10 @@ class InsertProductInput
             print $response->getName() . "\n";
             print "Inserted Product Name below\n";
             print $response->getProduct() . "\n";
+            return $response;
         } catch (ApiException $e) {
-            print $e->getMessage();
+            print $e->getMessage() . "\n";
+            throw $e;
         }
     }
 
@@ -167,11 +165,13 @@ class InsertProductInput
     public function callSample(): void
     {
         $config = Config::generateConfig();
+        // ENSURE you fill in the datasource ID for the sample to work.
+        $dataSourceId = 'INSERT_DATASOURCE_ID';
         // Identifies the data source that will own the product input.
         $dataSource = sprintf(
             "accounts/%s/dataSources/%s",
             $config['accountId'],
-            self::DATASOURCE
+            $dataSourceId
         );
 
         // Makes the call to insert a product to the MC account.
@@ -179,8 +179,9 @@ class InsertProductInput
     }
 }
 
-
 // Run the script
-$sample = new InsertProductInput();
-$sample->callSample();
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    $sample = new InsertProductInput();
+    $sample->callSample();
+}
 // [END merchantapi_insert_product_input]

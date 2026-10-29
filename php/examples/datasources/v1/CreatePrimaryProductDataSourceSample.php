@@ -48,9 +48,10 @@ class CreatePrimaryProductDataSourceSample
      *
      * @param array $config The configuration array containing the account ID.
      * @param string $displayName The display name for the new data source.
-     * @return void
+     * @return DataSource The created data source.
+     * @throws ApiException
      */
-    public static function createDataSourceSample(array $config, string $displayName): void
+    public static function createDataSourceSample(array $config, string $displayName): DataSource
     {
         // Gets the OAuth credentials to make the request.
         $credentials = Authentication::useServiceAccountOrTokenFile();
@@ -102,8 +103,10 @@ class CreatePrimaryProductDataSourceSample
             $response = $dataSourcesServiceClient->createDataSource($request);
             print("Created DataSource below\n");
             print($response->serializeToJsonString() . PHP_EOL);
+            return $response;
         } catch (ApiException $e) {
             printf("ApiException was thrown: %s\n", $e->getMessage());
+            throw $e;
         }
     }
 
@@ -123,6 +126,8 @@ class CreatePrimaryProductDataSourceSample
 }
 
 // Run the script.
-$sample = new CreatePrimaryProductDataSourceSample();
-$sample->callSample();
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    $sample = new CreatePrimaryProductDataSourceSample();
+    $sample->callSample();
+}
 // [END merchantapi_create_primary_product_data_source]

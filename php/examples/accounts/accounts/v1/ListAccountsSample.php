@@ -25,13 +25,13 @@ use Google\Shopping\Merchant\Accounts\V1\ListAccountsRequest;
 
 /**
  * This class demonstrates how to list all the accounts the user making the request has access to.
- * Please note that "listAccounts" method charge API quota on behalf of each specific 
- * user running the request. "listSubAccounts" method is more suitable to list 
+ * Please note that "listAccounts" method charge API quota on behalf of each specific
+ * user running the request. "listSubAccounts" method is more suitable to list
  * large number of sub-accounts.
  */
 class ListAccounts
 {
-    public static function listAccounts(array $config): void
+    public static function listAccounts(array $config): array
     {
         // Gets the OAuth credentials to make the request.
         $credentials = Authentication::useServiceAccountOrTokenFile();
@@ -51,18 +51,22 @@ class ListAccounts
             $response = $accountsServiceClient->listAccounts($request);
 
             $count = 0;
+            $accounts = [];
 
             // Iterates over all rows in all pages and prints the datasource in each row.
             // Automatically uses the `nextPageToken` if returned to fetch all pages of data.
             foreach ($response->iterateAllElements() as $account) {
                 print_r($account);
+                $accounts[] = $account;
                 $count++;
             }
             print "The following count of accounts were returned: ";
             print $count . PHP_EOL;
+            return $accounts;
         } catch (ApiException $e) {
             print "An error has occured: \n";
-            print $e->getMessage();
+            print $e->getMessage() . PHP_EOL;
+            throw $e;
         }
     }
 
@@ -73,6 +77,8 @@ class ListAccounts
     }
 }
 
-$sample = new ListAccounts();
-$sample->callSample();
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    $sample = new ListAccounts();
+    $sample->callSample();
+}
 // [END merchantapi_list_accounts]
