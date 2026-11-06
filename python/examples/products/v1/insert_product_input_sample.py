@@ -23,7 +23,7 @@ from google.shopping.merchant_products_v1 import Condition
 from google.shopping.type import Price
 
 
-def create_product_input():
+def create_product_input(offer_id: str = "sku123"):
   """Creates a `ProductInput` resource."""
 
   # Creates a shipping setting
@@ -61,18 +61,21 @@ def create_product_input():
   return merchant_products_v1.ProductInput(
       content_language="en",
       feed_label="GB",
-      offer_id="sku123",
+      offer_id=offer_id,
       product_attributes=attributes,
   )
 
 
-def insert_product_input(account_id: str, data_source: str):
+def insert_product_input(
+    account_id: str, data_source: str, offer_id: str = "sku123"
+):
   """Inserts the specified `ProductInput` resource.
 
   Args:
     account_id: The Merchant Center account ID.
     data_source: The resource name of the data source that will own the product
       input.
+    offer_id: The custom offer ID for the product input.
 
   Returns:
     The inserted `ProductInput` resource.
@@ -93,7 +96,7 @@ def insert_product_input(account_id: str, data_source: str):
       parent=parent,
       # If this product is already owned by another datasource, when
       # re-inserting, the new datasource will take ownership of the product.
-      product_input=create_product_input(),
+      product_input=create_product_input(offer_id=offer_id),
       data_source=data_source,
   )
 

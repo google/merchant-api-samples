@@ -63,13 +63,16 @@ class InsertProductInput
      *      product already exists and data source provided is different, then the
      *      product will be moved to a new data source.
      *      Format: `accounts/{account}/dataSources/{datasource}`.
+     * @param string $offerId
+     *      The custom-provided unique identifier for the product.
      *
      * @return ProductInput The inserted product input.
      * @throws ApiException
      */
     public static function insertProductInputSample(
         array $config,
-        string $dataSource
+        string $dataSource,
+        string $offerId = 'sku123'
     ): ProductInput {
         // Gets the OAuth credentials to make the request.
         $credentials = Authentication::useServiceAccountOrTokenFile();
@@ -130,7 +133,7 @@ class InsertProductInput
                 [
                     'content_language' => 'en',
                     'feed_label' => 'GB',
-                    'offer_id' => 'sku123',
+                    'offer_id' => $offerId,
                     'product_attributes' => $attributes
                 ]
             );

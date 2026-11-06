@@ -37,6 +37,11 @@ public class InsertProductInputSample {
   }
 
   public static ProductInput insertProductInput(Config config, String dataSource) throws Exception {
+    return insertProductInput(config, dataSource, "sku123");
+  }
+
+  public static ProductInput insertProductInput(Config config, String dataSource, String offerId)
+      throws Exception {
 
     // Obtains OAuth token based on the user's configuration.
     GoogleCredentials credential = new Authenticator().authenticate();
@@ -98,7 +103,7 @@ public class InsertProductInputSample {
                   ProductInput.newBuilder()
                       .setContentLanguage("en")
                       .setFeedLabel("GB")
-                      .setOfferId("sku123")
+                      .setOfferId(offerId)
                       .setProductAttributes(attributes)
                       .build())
               .build();
