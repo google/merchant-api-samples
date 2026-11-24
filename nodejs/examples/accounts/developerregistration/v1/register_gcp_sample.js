@@ -21,14 +21,12 @@ const {DeveloperRegistrationServiceClient} =
 
 /**
  * Registers the GCP project used to call the Merchant API with a developer email.
+ * @param {!object} config - Configuration object containing merchantInfoFile.
+ * @param {string=} developerEmail - Developer email to associate with the GCP project.
+ * @returns {!Promise<!object>} The DeveloperRegistration response.
  */
-async function main() {
+async function registerGcp(config, developerEmail = 'developer@example.com') {
   try {
-    // Replace with your developer email
-    const developerEmail = 'developer@example.com';
-
-    const config = authUtils.getConfig();
-
     // Read merchant_id from merchant-info.json
     const merchant_info = JSON.parse(
       fs.readFileSync(config.merchantInfoFile, 'utf8'),
@@ -59,12 +57,30 @@ async function main() {
     };
 
     // Run request
-    const response = await developerRegistrationClient.registerGcp(request);
+    const [response] = await developerRegistrationClient.registerGcp(request);
     console.log('GCP project registered successfully:', response);
+    return response;
   } catch (error) {
     console.error(error.message);
+    throw error;
   }
 }
 
-main();
+/**
+ * Main function to call registerGcp.
+ */
+async function main() {
+  // Replace with your developer email
+  const developerEmail = 'developer@example.com';
+  const config = authUtils.getConfig();
+  await registerGcp(config, developerEmail);
+}
+
+if (require.main === module) {
+  main();
+}
+
+module.exports = {
+  registerGcp,
+};
 // [END merchantapi_register_gcp]

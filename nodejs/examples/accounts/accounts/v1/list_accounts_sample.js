@@ -22,6 +22,7 @@ const {AccountsServiceClient} = require('@google-shopping/accounts').v1;
  * Please note that "listAccounts" method charge API quota on behalf of each
  * specific user running the request. "listSubAccounts" method is more suitable
  * to list large number of sub-accounts.
+ * @returns {!Promise<!Array<!object>>} Array of accounts.
  */
 async function listAccounts() {
   try {
@@ -42,21 +43,31 @@ async function listAccounts() {
     // Call the API method to list accounts. This returns an async iterable.
     const iterable = accountsClient.listAccountsAsync(request);
 
+    const accounts = [];
     let count = 0;
     // Iterate asynchronously over all the accounts returned in the response.
     for await (const account of iterable) {
       // Print the details of each account.
       console.log(account);
+      accounts.push(account);
       count++;
     }
     // Print the total number of accounts found.
     console.log(`Found ${count} accounts.`);
+    return accounts;
   } catch (error) {
     // Log any errors encountered during the process.
     console.error(`Failed to list accounts: ${error.message}`);
+    throw error;
   }
 }
 
 // Execute the function to list accounts.
-listAccounts();
+if (require.main === module) {
+  listAccounts();
+}
+
+module.exports = {
+  listAccounts,
+};
 // [END merchantapi_list_accounts]

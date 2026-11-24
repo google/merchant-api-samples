@@ -20,6 +20,7 @@
     "@grpc/grpc-js": "^1.10.0",
     "@google-shopping/datasources": "^0.11.0",
     "@google-shopping/products": "^0.6.0",
+    "@google-shopping/quota": "^0.9.0",
     "@google-shopping/reports": "^0.14.0",
     "google-auth-library": "*",
     "grpc-gcp": "^0.3.0",

@@ -22,8 +22,15 @@ const {ProductsServiceClient} = require('@google-shopping/products').v1;
  * Retrieves a single product for a given Merchant Center account.
  * @param {!object} config - The configuration object.
  * @param {string} productName - The name of the product to retrieve.
+ * @returns {!Promise<!object>} The retrieved Product.
  */
 async function getProduct(config, productName) {
+  // Read merchant_id from merchant-info.json.
+  const merchantInfo = JSON.parse(
+    fs.readFileSync(config.merchantInfoFile, 'utf8'),
+  );
+  const merchantId = merchantInfo.merchantId;
+
   // Get credentials.
   const authClient = await authUtils.getOrGenerateUserCredentials();
 
@@ -33,20 +40,26 @@ async function getProduct(config, productName) {
   // Create the ProductsServiceClient.
   const productsClient = new ProductsServiceClient(options);
 
+  const name = productName.startsWith('accounts/')
+    ? productName
+    : `accounts/${merchantId}/products/${productName}`;
+
   // Construct the request object.
   const request = {
-    name: productName,
+    name: name,
   };
 
   try {
     console.log('Sending get product request:');
     // Call the API to get the product.
-    const response = await productsClient.getProduct(request);
+    const [response] = await productsClient.getProduct(request);
 
     console.log('Retrieved Product below');
     console.log(response);
+    return response;
   } catch (error) {
     console.error(error.message);
+    throw error;
   }
 }
 
@@ -70,5 +83,11 @@ async function main() {
   await getProduct(config, productName);
 }
 
-main();
+if (require.main === module) {
+  main();
+}
+
+module.exports = {
+  getProduct,
+};
 // [END merchantapi_get_product]

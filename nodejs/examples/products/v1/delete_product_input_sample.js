@@ -45,10 +45,14 @@ async function deleteProductInput(config, productId, dataSource) {
   // Create the ProductInputsServiceClient.
   const productInputsClient = new ProductInputsServiceClient(options);
 
+  const dataSourceName = dataSource.startsWith('accounts/')
+    ? dataSource
+    : `accounts/${merchantId}/dataSources/${dataSource}`;
+
   // Construct the request object.
   const request = {
     name: name,
-    dataSource: dataSource,
+    dataSource: dataSourceName,
   };
 
   try {
@@ -63,6 +67,7 @@ async function deleteProductInput(config, productId, dataSource) {
     );
   } catch (error) {
     console.error(error.message);
+    throw error;
   }
 }
 
@@ -91,5 +96,11 @@ async function main() {
   await deleteProductInput(config, productId, dataSource);
 }
 
-main();
+if (require.main === module) {
+  main();
+}
+
+module.exports = {
+  deleteProductInput,
+};
 // [END merchantapi_delete_product_input]

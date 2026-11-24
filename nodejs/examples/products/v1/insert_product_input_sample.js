@@ -27,8 +27,10 @@ const Condition = protos.google.shopping.merchant.products.v1.Condition;
  * Inserts a product input for a given Merchant Center account and data source.
  * @param {!object} config - The configuration object.
  * @param {string} dataSource - The data source name.
+ * @param {string=} offerId - The custom-provided unique identifier for the product.
+ * @returns {!Promise<!object>} The inserted ProductInput.
  */
-async function insertProductInput(config, dataSource) {
+async function insertProductInput(config, dataSource, offerId = 'sku123') {
   // Read merchant_id from merchant-info.json.
   const merchantInfo = JSON.parse(
     fs.readFileSync(config.merchantInfoFile, 'utf8'),
@@ -89,8 +91,8 @@ async function insertProductInput(config, dataSource) {
   // Define the product input object.
   const productInput = {
     contentLanguage: 'en',
-    feedLabel: 'label',
-    offerId: 'sku123',
+    feedLabel: 'GB',
+    offerId: offerId,
     productAttributes: attributes,
   };
 
@@ -119,8 +121,10 @@ async function insertProductInput(config, dataSource) {
     console.log(response.product);
     console.log('Inserted Product below');
     console.log(response);
+    return response;
   } catch (error) {
     console.error(error.message);
+    throw error;
   }
 }
 
@@ -143,5 +147,11 @@ async function main() {
   await insertProductInput(config, dataSource);
 }
 
-main();
+if (require.main === module) {
+  main();
+}
+
+module.exports = {
+  insertProductInput,
+};
 // [END merchantapi_insert_product_input]
